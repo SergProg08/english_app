@@ -11,6 +11,7 @@
 - [v1.1 — LMS, SM-2, план](low-level-v1.1.md)
 - [v1.2 — аудирование и level-up](low-level-v1.2.md)
 - [Железо, трафик и себестоимость](capacity-and-cost.md)
+- [Скелет сервиса и локальная разработка](service-skeleton.md)
 
 ---
 

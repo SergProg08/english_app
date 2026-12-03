@@ -1,0 +1,23 @@
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: make bootstrap
+      - name: Module files are current
+        run: git diff --exit-code -- core/go.mod core/go.sum
+      - run: make lint
+      - run: make test
+      - run: make test-resilience
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: make down

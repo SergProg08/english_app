@@ -1,0 +1,10 @@
+deploy/.env
+/docker-compose.override.yml
+**/coverage*.out
+**/coverage*.txt
+**/__pycache__/
+**/.pytest_cache/
+**/.venv/
+web/node_modules/
+web/dist/
+core/vendor/
