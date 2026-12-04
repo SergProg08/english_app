@@ -1,0 +1,7 @@
+# Секреты подключения поступают только через DATABASE_URL и REDIS_URL.
+mode: local
+http_address: ":8080"
+read_header_timeout: 5s
+request_timeout: 5s
+shutdown_timeout: 10s
+log_level: INFO
