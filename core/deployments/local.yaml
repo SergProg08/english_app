@@ -1,7 +1,16 @@
 # Секреты подключения поступают только через DATABASE_URL и REDIS_URL.
 mode: local
-http_address: ":8080"
-read_header_timeout: 5s
-request_timeout: 5s
-shutdown_timeout: 10s
 log_level: INFO
+http:
+  address: ":8080"
+  read_header_timeout: 5s
+  request_timeout: 5s
+  shutdown_timeout: 10s
+smtp:
+  address: "mailpit:1025"
+  from: "English App <noreply@localhost>"
+auth:
+  code_ttl: 10m
+  session_ttl: 720h
+  session_refresh: 24h
+  cookie_secure: false

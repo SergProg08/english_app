@@ -17,14 +17,14 @@ func OpenPostgres(ctx context.Context, cfg *config.Global) (*pgxpool.Pool, error
 	}
 
 	settings.MaxConns = 10
-	settings.ConnConfig.ConnectTimeout = cfg.RequestTimeout
+	settings.ConnConfig.ConnectTimeout = cfg.HTTP.RequestTimeout
 
 	pool, err := pgxpool.NewWithConfig(ctx, settings)
 	if err != nil {
 		return nil, fmt.Errorf("create postgres pool: %w", err)
 	}
 
-	checkCtx, cancel := context.WithTimeout(ctx, cfg.RequestTimeout)
+	checkCtx, cancel := context.WithTimeout(ctx, cfg.HTTP.RequestTimeout)
 	defer cancel()
 
 	if err := pool.Ping(checkCtx); err != nil {

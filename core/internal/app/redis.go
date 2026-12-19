@@ -16,13 +16,13 @@ func OpenRedis(ctx context.Context, cfg *config.Global) (*redis.Client, error) {
 		return nil, config.ErrInvalidRedisURL
 	}
 
-	options.DialTimeout = cfg.RequestTimeout
-	options.ReadTimeout = cfg.RequestTimeout
-	options.WriteTimeout = cfg.RequestTimeout
+	options.DialTimeout = cfg.HTTP.RequestTimeout
+	options.ReadTimeout = cfg.HTTP.RequestTimeout
+	options.WriteTimeout = cfg.HTTP.RequestTimeout
 	options.ContextTimeoutEnabled = true
 	client := redis.NewClient(options)
 
-	checkCtx, cancel := context.WithTimeout(ctx, cfg.RequestTimeout)
+	checkCtx, cancel := context.WithTimeout(ctx, cfg.HTTP.RequestTimeout)
 	defer cancel()
 
 	if err := client.Ping(checkCtx).Err(); err != nil {

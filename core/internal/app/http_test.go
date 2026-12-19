@@ -29,8 +29,10 @@ func TestHTTPServer_Stop(t *testing.T) {
 		close(finished)
 	})
 	server := NewHTTPServer(listener.Addr().String(), handler, &config.Global{
-		ReadHeaderTimeout: time.Second,
-		RequestTimeout:    time.Second,
+		HTTP: config.HTTP{
+			ReadHeaderTimeout: time.Second,
+			RequestTimeout:    time.Second,
+		},
 	})
 
 	serving := make(chan error, 1)

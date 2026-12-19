@@ -22,7 +22,7 @@ bootstrap: ## Подготовить локальный env, кэши и зав�
 	$(MAKE) deps
 
 up: ## Собрать и поднять локальный контур, дождаться готовности
-	$(COMPOSE) up --build --wait --wait-timeout 180 core ai-worker
+	$(COMPOSE) up --build --wait --wait-timeout 180 core ai-worker mailpit
 
 stop: ## Остановить контейнеры, сохранив статус и данные
 	$(COMPOSE) stop

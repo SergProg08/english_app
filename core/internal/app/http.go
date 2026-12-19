@@ -27,9 +27,9 @@ func NewHTTPServer(address string, handler http.Handler, cfg *config.Global) *HT
 		Addr:              address,
 		Handler:           server.track(handler),
 		BaseContext:       func(net.Listener) context.Context { return ctx },
-		ReadHeaderTimeout: cfg.ReadHeaderTimeout,
-		ReadTimeout:       cfg.RequestTimeout,
-		WriteTimeout:      cfg.RequestTimeout * 2,
+		ReadHeaderTimeout: cfg.HTTP.ReadHeaderTimeout,
+		ReadTimeout:       cfg.HTTP.RequestTimeout,
+		WriteTimeout:      cfg.HTTP.RequestTimeout * 2,
 		IdleTimeout:       time.Minute,
 	}
 
