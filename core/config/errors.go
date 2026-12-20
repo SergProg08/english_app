@@ -9,4 +9,6 @@ var (
 	ErrInvalidDatabaseURL = errors.New("invalid DATABASE_URL")
 	ErrInvalidRedisURL    = errors.New("invalid REDIS_URL")
 	ErrInvalidPort        = errors.New("listener port must be between 1 and 65535")
+	ErrInvalidMail        = errors.New("smtp address and sender are required")
+	ErrInvalidAuthTTL     = errors.New("auth ttl values must be positive")
 )
