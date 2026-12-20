@@ -14,6 +14,7 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/SergProg08/english_app/core/config"
+	"github.com/SergProg08/english_app/core/internal/adapters/arq"
 	"github.com/SergProg08/english_app/core/internal/adapters/smtp"
 	httpapi "github.com/SergProg08/english_app/core/internal/handlers/http"
 	userrepo "github.com/SergProg08/english_app/core/internal/repositories/user"
@@ -25,6 +26,7 @@ type App struct {
 	probe           *Health
 	postgres        *pgxpool.Pool
 	redis           *redis.Client
+	queue           *arq.Publisher
 	logger          *slog.Logger
 	shutdownTimeout time.Duration
 }
@@ -44,6 +46,14 @@ func New(ctx context.Context, cfg *config.Global) (*App, error) {
 	}
 
 	logger := NewLogger(cfg)
+
+	queue, err := arq.NewPublisher(cache, cfg.HTTP.RequestTimeout)
+	if err != nil {
+		_ = cache.Close()
+		postgres.Close()
+
+		return nil, fmt.Errorf("initialize arq publisher: %w", err)
+	}
 
 	secret, err := authSecret(cfg, logger)
 	if err != nil {
@@ -87,9 +97,14 @@ func New(ctx context.Context, cfg *config.Global) (*App, error) {
 
 	return &App{
 		http:  NewHTTPServer(cfg.HTTP.Address, handler, cfg),
-		probe: probe, postgres: postgres, redis: cache, logger: logger,
+		probe: probe, postgres: postgres, redis: cache, queue: queue, logger: logger,
 		shutdownTimeout: cfg.HTTP.ShutdownTimeout,
 	}, nil
+}
+
+// Queue returns the ARQ publisher assembled for worker jobs.
+func (application *App) Queue() *arq.Publisher {
+	return application.queue
 }
 
 func (application *App) Run(ctx context.Context) error {

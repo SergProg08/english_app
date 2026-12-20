@@ -32,7 +32,7 @@ make logs
 make down         # данные сохраняются в Docker volumes
 ```
 
-`make smoke` проверяет HTTP и реальную доставку задания ARQ, не останавливая сервисы. `make test` запускает Go unit/integration один раз с `-race`, затем smoke и Python-тесты. `make test-unit` работает без хранилищ.
+`make smoke` проверяет HTTP и реальную доставку JSON-задания ARQ в очередь `english:arq`, не останавливая сервисы. `make test` запускает Go unit/integration один раз с `-race`, затем smoke и Python-тесты. `make test-unit` работает без хранилищ.
 
 Система мониторинга пока не развёрнута. `/api/v1/ready` вызывает Docker healthcheck каждые 5 секунд: он определяет статус контейнера и результат `make up --wait`. `/api/v1/health` проверяет только HTTP-процесс; сейчас его вызывает smoke, либо разработчик вручную. Эти ручки не собирают историю и не отправляют алерты. Статус unhealthy сам по себе не перезапускает контейнер: restart policy воркера действует при завершении его процесса.
 
@@ -71,13 +71,13 @@ core/internal/entities/    доменные данные
 core/internal/use_cases/   прикладные действия
 core/internal/repositories/ хранение
 core/internal/handlers/    HTTP
-core/internal/adapters/    внешние адаптеры, сейчас SMTP
+core/internal/adapters/    внешние адаптеры: SMTP и публикация ARQ
 core/internal/test/        интеграционные проверки
 core/migrations/           goose SQL
 ai/worker/                 ARQ lifecycle и инфраструктурное smoke-задание
 web/                       место будущего React-клиента
 ```
 
-Новые области Go размещаются в `internal/entities/<domain>`, `internal/use_cases/<domain>`, `internal/repositories/<domain>`; HTTP handlers — в `internal/handlers/http`. Пустые пакеты заранее не создаются. При реализации outbox нужно отдельно зафиксировать межъязыковой формат задач Go → ARQ; инфраструктурное задание сейчас отправляется штатным Python-клиентом ARQ.
+Новые области Go размещаются в `internal/entities/<domain>`, `internal/use_cases/<domain>`, `internal/repositories/<domain>`; HTTP handlers — в `internal/handlers/http`. Пустые пакеты заранее не создаются. Go публикует задания ARQ в JSON, очередь `english:arq`. Релей outbox и продуктовый `process_call` ещё не реализованы; smoke по-прежнему ставит инфраструктурное `check_infrastructure`.
 
 Результаты анализа спецификаций, границы скелета и порядок дальнейшей работы — в [плане основы сервиса](docs/service-skeleton.md). Правила архитектуры, Go и работы агентов — в [AGENTS.md](AGENTS.md).
